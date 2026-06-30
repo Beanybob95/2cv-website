@@ -8,7 +8,7 @@ services:
             - .:/workspace:cached
         ports:
           - '${HOST_PORT:-8000}:8000'
-        command: python manage.py runserver 0.0.0.0:8000
+        command: sh -c "npm run watch & python manage.py runserver 0.0.0.0:8000"
 
     postgres:
         ports:
