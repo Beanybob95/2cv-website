@@ -1,0 +1,30 @@
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile.prod.prod
+        working_dir: /workspace
+        restart: unless-stopped
+        env_file: .env
+        ports:
+            - '${HOST_PORT:-8000}:${PORT:-8000}'
+        depends_on:
+            postgres:
+                condition: service_healthy
+
+    postgres:
+        image: postgres:17
+        healthcheck:
+            test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_ROOT_USER} -d ${POSTGRES_DB}" ]
+            interval: 5s
+            retries: 5
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: ${POSTGRES_ROOT_USER:-}
+            POSTGRES_PASSWORD: ${POSTGRES_ROOT_PASSWORD:-}
+            POSTGRES_DB: ${POSTGRES_DB:-}
+        volumes:
+            - db-data:/var/lib/postgresql/data/
+
+volumes:
+    db-data:
